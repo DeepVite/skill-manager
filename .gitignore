@@ -1,0 +1,30 @@
+# 1. 本机个性化与持久记忆（严禁随公开仓提交）
+skill-memory.md
+# 向下兼容旧命名；若复用到多 skill 源仓，建议按层级精准匹配（如 /memory.md 或 /*/memory.md），避免误伤第三方子目录文档（如 reference/memory.md）
+memory.md
+session-memory.md
+project-memory/
+
+# 2. 内部过程与宣发草稿
+_announcement.md
+_drafts/
+CHANGELOG.md
+
+# 3. 本机配置、密钥与备份文件
+.env
+.env.*
+*.local.*
+*.bak
+*.bak-*
+
+# 4. 系统、编辑器与运行临时产物
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.code-workspace
+node_modules/
+*.log
+tmp/
+temp/
