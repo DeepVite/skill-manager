@@ -26,7 +26,7 @@
 | **Claude Code** | `CLAUDECODE`、`CLAUDE_CODE_ENTRYPOINT` | `~/.claude/plugins/cache/.../skill-creator/SKILL.md`、`plugin-dev/skills/skill-development/SKILL.md` | 强调第三人称 `description`；插件 manifest 在 `.claude-plugin/plugin.json`；官方 eval 套件（`run_eval.py` 等）含 `claude -p` 依赖 |
 | **ZCode** | `ZCODE_*` | `~/.zcode/cli/plugins/cache/zcode-plugins-official/skill-creator/SKILL.md` | 原生扫描 `~/.agents/skills` 与 `~/.zcode/skills`；支持 `version` / `user-invocable` / `argument-hint`；插件 manifest 探测顺序 `.zcode-plugin` → `.claude-plugin` → `.codex-plugin` |
 | **Cursor** | `CURSOR_*` | `~/.cursor/skills/`、项目 `.cursor/skills/` 或 `.agents/skills/` | 兼容通用 `SKILL.md` 与 `AGENTS.md`；建议直接共享 `~/.agents/skills/` 枢纽 |
-| **Antigravity (AGY)** | `ANTIGRAVITY_*` / 内置技能路径 | `~/.gemini/antigravity/builtin/skills/agy-customizations/SKILL.md` | 内置 skill 发现优先级独立；支持 `skills.json` 白名单精准控制哪些 skill 进入顶层发现层 |
+| **Antigravity (AGY)** | `ANTIGRAVITY_*` / 内置技能路径 | `~/.gemini/antigravity/builtin/skills/agy-customizations/SKILL.md` | **不支持自动全量读用户级 `~/.agents/skills`**，全局根在 `~/.gemini/`，需在 `~/.gemini/` 下做两跳链接指向 `~/.agents/skills`（或配 `~/.gemini/config/skills.json` 白名单） |
 
 ---
 

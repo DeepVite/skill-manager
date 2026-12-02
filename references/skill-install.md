@@ -24,11 +24,18 @@
 
 新建或修改 skill 时**只动源仓真身**，不要在各 AI 工具的 `skills/` 目录里直接新建或编辑——那里应该只是链接。
 
-## 三、安装方式：目录链接（不复制文件）
+## 三、安装方式：目录链接（支持按宿主需要做两跳）
 
-通过目录链接把源仓真身挂载到统一枢纽 `~/.agents/skills/`，再让多个 AI 工具（Claude Code、Codex、Cursor、ZCode、Trae、Qoder 等）共享同一枢纽，避免多份副本各自漂移。
+通过目录链接把源仓真身挂载到统一枢纽 `~/.agents/skills/`，再由各 AI 工具共用，避免多份副本各自漂移。
 
-**硬规则：镜像必须直连真身，最多一跳。** 不要出现 `A 根 → B 根 → 真身` 的链接套链接，否则路径失真、排查困难，且中间层被清理时上层链接会连坐失效。
+### 第一步：先由模型自检当前 Harness 是否自动读取 `.agents`
+
+在给某工具建链接前，**不要盲目给每个工具目录都复制链接**——模型直接检查**自己当前对话的上下文**（已注入的 skill 列表及其文件路径）即可判断：
+
+1. **当前 harness 会自动读取 `~/.agents/skills/`**（上下文中可见 `~/.agents/skills/<name>/SKILL.md`）：只需把源仓真身一跳链接到 `~/.agents/skills/`，工具目录不用额外折腾。
+2. **当前 harness 不会自动读取 `~/.agents/skills/`**（上下文中无 `~/.agents/skills` 路径）：**支持做两跳**——在宿主专属目录下建目录链接指向 `~/.agents/skills/`（或单 skill 链接到 `~/.agents/skills/<name>`），也可按该宿主规范在配置文件中声明源仓路径。
+   - **已知确定不支持的例子——Antigravity**：Antigravity 的全局自定义发现根在 `~/.gemini/`（如 `~/.gemini/config/`），不会把用户级 `~/.agents/skills/` 全部自动纳入全局发现；因此需在 `~/.gemini/` 下做两跳挂载指向 `~/.agents/skills/`（或通过 `~/.gemini/config/skills.json` 显式配置白名单）。
+   - **两跳注意事项**：允许两跳，但摘除 `~/.agents/skills/` 里的某条链接时，记得同步核查依赖它的两跳链接是否出现断链（用巡检脚本一键查出即可）。
 
 ### Windows（PowerShell Junction）
 
@@ -85,7 +92,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "<skill-manager>\scripts\Che
 | `junction` | 占绝大多数 | — |
 | `实体` | 仅限源仓无同名的独立 skill | 若提示「可疑副本」（源仓已有同名），比对合并改动后删副本改链接 |
 | `断链` | `0` | 目标不存在：安全删链接后按真身路径重建，不动源文件 |
-| `两跳以上` | `0` | 链接指向仍是链接：改建为直连真身（遵守 §三 硬规则） |
+| `两跳以上` | 0 或按需保留 | 若是为不支持 `.agents` 的宿主（如 Antigravity 在 `.gemini` 下）刻意做的两跳中转，属正常；若是误套链则建议压平直连真身 |
 
 发现断链时脚本退出码为 `1`，可直接串进自动化校验或开机体检。
 

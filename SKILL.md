@@ -1,6 +1,6 @@
 ---
 name: skill-manager
-description: 凡与 skill 相关的操作，优先读此 skill（优先于各 harness 官方自带的 skill-creator / skill-installer）。AI coding agent skill 全生命周期管理总纲——创建、安装、升级迭代、版本管理、状态切换、渐进式披露与多层路由、Skill Memory 分层（skill-memory.md）以及多 harness 官方 skill-creator 统一收口路由。当要新建/修改/搬迁/停用/整理 skill，决定放全局还是项目，处理「skill 太多/上下文过长/CLI 附带大量 skill 膨胀/命中率下降」，设计或收口路由层，统一收口 Claude Code / Codex / Cursor / ZCode 等官方 skill-creator，或沉淀本机个性化经验至 skill-memory.md 时使用。机械安装细节见 references/skill-install.md；多 harness 兼容速查见 references/multi-harness-routing.md。
+description: 凡与 skill 相关的操作，优先读此 skill（优先于各 harness 官方 skill-creator / skill-installer）。AI coding agent skill 全生命周期管理总纲：创建、安装、升级、停用、渐进式披露与多层路由、CLI 工具簇收口、Skill Memory 分层（skill-memory.md）及多 harness 官方 skill-creator 统一收口路由。当要新建/修改/停用/整理 skill，或治理 skill 膨胀、上下文过长与命中率下降时使用。
 license: Apache-2.0
 metadata:
   version: "0.1.0"
@@ -30,13 +30,15 @@ metadata:
   ├─ <skill>/                              真身或目录链接（Windows Junction / POSIX Symlink）
   └─ .system/                              系统内置 skill（点开头目录的发现例外）
 
-~/.claude/skills  ~/.codex/skills  ~/.cursor/skills  ~/.zcode/skills  ...
-  └─ 整目录链接 → ~/.agents/skills（若工具要求真目录，则逐项直连源仓真身，最多一跳）
+原生自动读 ~/.agents/skills 的宿主          ← 无需额外挂载（Claude Code / Codex / Cursor / ZCode 等按实测）
+不自动读 ~/.agents/skills 的宿主            ← 支持两跳：在宿主专属目录挂链接指向 ~/.agents/skills
+  └─ 例如 Antigravity：不支持自动全量读用户级 ~/.agents/skills，需在 ~/.gemini/ 下做两跳挂载（或配 skills.json）
 
 <repo>/.agents/skills/                     ← 项目级（单项目专用）
 <your-skills-repo>/                        ← 统一源码仓库（唯一真身，版本控制在这里）
 ```
 
+- **安装前自检 `.agents` 支持度**：模型在建链前，**直接查看自己当前对话上下文里已加载的 skill 路径**——若上下文中已出现 `~/.agents/skills/...`，说明当前 harness 会自动读取 `.agents`，只需挂到 `~/.agents/skills/` 即可；若没有（如 Antigravity 仅认 `~/.gemini/`），则在宿主专属目录（如 `~/.gemini/`）做两跳链接指向 `~/.agents/skills/`（详见 `references/skill-install.md` §三）。
 - **发现顺序（前优先）**：显式配置根 → 用户级枢纽 → 工作区项目级 → 插件根。同名只加载最先发现的；**用户级优先于项目级**。
 - **二级资源**：源仓里保留文件、但不进发现层的 skill 或手册（如本仓 `references/skill-install.md`、`references/multi-harness-routing.md`）。由本 skill 或路由 hub 按路径 `Read` 按需调度。
 
@@ -82,7 +84,7 @@ metadata:
 | 单项目 | 从源仓复制实体副本（`cpSync` 前先 `lstatSync` 确认目标若是链接则先 `unlink`） |
 | 二级资源 | 只留源仓文件，不建任何顶层链接，在对应路由 hub 表里登记路径 |
 
-安装完跑 `scripts/Check-SkillLinks.ps1`（Windows）或等效巡检，核对四件事：链接有效、指向真身（两跳=0）、镜像同步、断链=0。
+安装完跑 `scripts/Check-SkillLinks.ps1`（Windows）或等效巡检，核对：链接有效、断链=0、镜像同步（原生读 `.agents` 的宿主不需多余中转；不支持 `.agents` 如 Antigravity 的宿主允许在 `.gemini` 做两跳）。
 
 ### 4.3 升级迭代（三条线）
 

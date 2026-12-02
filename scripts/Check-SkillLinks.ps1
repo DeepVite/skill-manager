@@ -3,12 +3,12 @@
   巡检 skill 安装点：统计 junction / 实体目录 / 断链 / 两跳以上，并列出「实体目录但源仓库有同名」的可疑副本。
 
 .DESCRIPTION
-  配合 references/skill-install.md §三「安装方式：目录链接（不复制文件）」使用。
+  配合 references/skill-install.md §三「安装方式：目录链接（支持按宿主需要做两跳）」使用。
   判读口径：
     junction   —— 安装点数量，正常应接近全部
     实体        —— 安装点里放真实目录的数量（不含点开头内置目录如 .system）；传 -Detail 可列出明细
     断链        —— 目标路径不存在，必须修（安全删链接重建，不动源）
-    两跳以上    —— 单 skill 链接指向的仍是链接，违反「单 skill 镜像必须直连真身」
+    两跳以上    —— 链接指向的仍是链接（为不支持 .agents 的宿主如 Antigravity 在 .gemini 下刻意做两跳属正常，否则建议压平）
     可疑副本    —— 实体目录名在源仓库里也有的，基本等于「该链接却拷了一份」
 
 .PARAMETER Roots
